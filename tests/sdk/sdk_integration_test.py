@@ -2,9 +2,10 @@ import sys
 from collections.abc import Generator
 from pathlib import Path
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
+
+from tests.sdk.http_transport import sdk_http_client
 
 # Add the SDK src to the path to allow imports
 sdk_src_path = Path(__file__).parent.parent.parent / "sdks" / "python" / "src"
@@ -20,13 +21,13 @@ def honcho_test_client(client: TestClient) -> Generator[Honcho, None, None]:
     """
     Returns a Honcho SDK client configured to talk to the test API.
     """
-    http_client = httpx.Client(
-        transport=client._transport,  # pyright: ignore
-        base_url=str(client.base_url),
-        headers=client.headers,
-    )
+    http_client = sdk_http_client(client)
 
-    honcho_client = Honcho(workspace_id="sdk-test-workspace", http_client=http_client)
+    honcho_client = Honcho(
+        workspace_id="sdk-test-workspace",
+        base_url=str(client.base_url),
+        http_client=http_client,
+    )
     yield honcho_client
 
 

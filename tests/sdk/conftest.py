@@ -6,6 +6,8 @@ import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
 
+from tests.sdk.http_transport import sdk_http_client
+
 # Add the SDK src to the path to allow imports
 sdk_src_path = Path(__file__).parent.parent.parent / "sdks" / "python" / "src"
 sys.path.insert(0, str(sdk_src_path))
@@ -22,11 +24,7 @@ def honcho_sync_test_client(client: TestClient) -> Honcho:
     Returns a Honcho SDK client configured to talk to the test API.
     Uses sync operations directly.
     """
-    http_client = httpx.Client(
-        transport=client._transport,  # pyright: ignore
-        base_url=str(client.base_url),
-        headers=client.headers,
-    )
+    http_client = sdk_http_client(client)
 
     honcho_client = Honcho(
         workspace_id="sdk-test-workspace-sync",
@@ -43,11 +41,7 @@ async def honcho_async_test_client(client: TestClient):
     Uses .aio accessor for async operations.
     """
     # For sync workspace creation
-    http_client = httpx.Client(
-        transport=client._transport,  # pyright: ignore
-        base_url=str(client.base_url),
-        headers=client.headers,
-    )
+    http_client = sdk_http_client(client)
 
     honcho_client = Honcho(
         workspace_id="sdk-test-workspace-async",
